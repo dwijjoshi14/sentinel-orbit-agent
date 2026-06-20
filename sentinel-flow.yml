@@ -1,0 +1,210 @@
+# Sentinel Flow Configuration
+# GitLab Duo Agent Platform — Custom Flow
+# This flow runs the Sentinel blast-radius analysis as a structured pipeline
+# rather than a freeform chat agent, for more reliable and consistent output.
+#
+# Deploy to: .gitlab/agents/sentinel-flow.yml in your project
+# Docs: https://docs.gitlab.com/user/duo_agent_platform/flows/
+
+name: sentinel-blast-radius
+display_name: "Sentinel: MR Blast-Radius Analysis"
+description: >
+  Orbit-powered blast-radius analysis for merge requests. Traverses the 
+  GitLab Orbit knowledge graph to surface downstream dependencies, pipeline 
+  exposure, security findings, and suggested reviewers. Posts a structured 
+  impact brief directly to the MR.
+version: "1.0.0"
+
+# Flow inputs — provided by the user when triggering the flow
+inputs:
+  - name: group_path
+    description: "Top-level group path (e.g., my-org). Orbit must be enabled on this group."
+    required: true
+    type: string
+  - name: mr_iid
+    description: "Merge request IID (the number shown in the MR URL after the !)"
+    required: true
+    type: string
+  - name: project_path
+    description: "Full project path (e.g., my-org/payments-core)"
+    required: true
+    type: string
+  - name: scope
+    description: "Analysis scope: full, blast-radius-only, security-only, reviewers-only"
+    required: false
+    type: string
+    default: "full"
+
+# Orbit skill provides query recipes and DSL guidance
+skills:
+  - name: orbit
+    source: global
+  - name: sentinel
+    source: workspace
+
+components:
+  # Step 1: Schema verification
+  - name: schema_check
+    type: AgentComponent
+    prompt_id: sentinel_schema_check
+    inputs:
+      - from: "context:inputs.group_path"
+        as: group_path
+    outputs:
+      - name: schema_valid
+        type: boolean
+      - name: available_node_types
+        type: list
+
+  # Step 2: Locate changed files in Orbit
+  - name: locate_files
+    type: AgentComponent
+    prompt_id: sentinel_locate_files
+    depends_on: [schema_check]
+    condition: "schema_check.outputs.schema_valid == true"
+    inputs:
+      - from: "context:inputs.group_path"
+        as: group_path
+      - from: "context:inputs.project_path"
+        as: project_path
+      - from: "context:inputs.mr_iid"
+        as: mr_iid
+    outputs:
+      - name: changed_file_paths
+        type: list
+      - name: file_node_ids
+        type: list
+
+  # Step 3: Blast radius — downstream imports
+  - name: blast_radius
+    type: AgentComponent
+    prompt_id: sentinel_blast_radius
+    depends_on: [locate_files]
+    condition: >
+      locate_files.outputs.file_node_ids is not empty 
+      and context:inputs.scope in ['full', 'blast-radius-only']
+    inputs:
+      - from: "locate_files.outputs.file_node_ids"
+        as: file_node_ids
+      - from: "locate_files.outputs.changed_file_paths"
+        as: changed_file_paths
+      - from: "context:inputs.group_path"
+        as: group_path
+    outputs:
+      - name: downstream_projects
+        type: list
+      - name: import_count
+        type: integer
+      - name: definition_references
+        type: list
+
+  # Step 4: Pipeline exposure for downstream projects
+  - name: pipeline_exposure
+    type: AgentComponent
+    prompt_id: sentinel_pipelines
+    depends_on: [blast_radius]
+    condition: >
+      blast_radius.outputs.downstream_projects is not empty 
+      and context:inputs.scope in ['full', 'blast-radius-only']
+    inputs:
+      - from: "blast_radius.outputs.downstream_projects"
+        as: downstream_projects
+      - from: "context:inputs.group_path"
+        as: group_path
+    outputs:
+      - name: pipeline_data
+        type: list
+      - name: high_risk_projects
+        type: list
+
+  # Step 5: Security surface
+  - name: security_surface
+    type: AgentComponent
+    prompt_id: sentinel_security
+    depends_on: [blast_radius]
+    condition: "context:inputs.scope in ['full', 'security-only']"
+    inputs:
+      - from: "blast_radius.outputs.downstream_projects"
+        as: downstream_projects
+      - from: "context:inputs.group_path"
+        as: group_path
+      - from: "context:inputs.project_path"
+        as: project_path
+    outputs:
+      - name: open_vulnerabilities
+        type: list
+      - name: critical_count
+        type: integer
+      - name: high_count
+        type: integer
+
+  # Step 6: Reviewer suggestions
+  - name: reviewer_suggestions
+    type: AgentComponent
+    prompt_id: sentinel_reviewers
+    depends_on: [blast_radius]
+    condition: "context:inputs.scope in ['full', 'reviewers-only']"
+    inputs:
+      - from: "blast_radius.outputs.downstream_projects"
+        as: downstream_projects
+      - from: "locate_files.outputs.changed_file_paths"
+        as: changed_file_paths
+      - from: "context:inputs.group_path"
+        as: group_path
+    outputs:
+      - name: suggested_reviewers
+        type: list
+
+  # Step 7: Synthesize and post the brief
+  - name: post_brief
+    type: AgentComponent
+    prompt_id: sentinel_post_brief
+    depends_on:
+      - pipeline_exposure
+      - security_surface
+      - reviewer_suggestions
+    inputs:
+      - from: "context:inputs.mr_iid"
+        as: mr_iid
+      - from: "context:inputs.project_path"
+        as: project_path
+      - from: "blast_radius.outputs.downstream_projects"
+        as: downstream_projects
+      - from: "blast_radius.outputs.import_count"
+        as: import_count
+      - from: "blast_radius.outputs.definition_references"
+        as: definition_references
+      - from: "pipeline_exposure.outputs.pipeline_data"
+        as: pipeline_data
+      - from: "pipeline_exposure.outputs.high_risk_projects"
+        as: high_risk_projects
+        optional: true
+      - from: "security_surface.outputs.open_vulnerabilities"
+        as: open_vulnerabilities
+        optional: true
+      - from: "security_surface.outputs.critical_count"
+        as: critical_count
+        optional: true
+      - from: "reviewer_suggestions.outputs.suggested_reviewers"
+        as: suggested_reviewers
+        optional: true
+      # Workspace skills passed in for consistent formatting
+      - from: "context:inputs.workspace_agent_skills"
+        as: workspace_agent_skills
+        optional: true
+    tools:
+      - create_note
+    outputs:
+      - name: note_url
+        type: string
+      - name: brief_summary
+        type: string
+
+# Final response to the user after flow completes
+response:
+  template: |
+    Sentinel analysis complete for MR !{{ inputs.mr_iid }}.
+
+    {{ post_brief.outputs.brief_summary }}
+
+    The full impact brief has been posted to the MR: {{ post_brief.outputs.note_url }}

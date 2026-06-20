@@ -1,0 +1,63 @@
+stages:
+  - validate
+  - test
+
+# Validate the SKILL.md format follows the AgentSkills specification
+validate-skill-format:
+  stage: validate
+  image: python:3.12-slim
+  script:
+    - pip install pyyaml --quiet
+    - python scripts/validate_skill.py skills/sentinel/SKILL.md
+  rules:
+    - changes:
+        - skills/**/*
+
+# Validate the flow YAML is syntactically correct
+validate-flow-yaml:
+  stage: validate
+  image: python:3.12-slim
+  script:
+    - pip install pyyaml --quiet
+    - python -c "import yaml; yaml.safe_load(open('flows/sentinel-flow.yml'))" && echo "Flow YAML valid"
+  rules:
+    - changes:
+        - flows/**/*
+
+# Validate all Orbit queries in the docs parse as valid JSON
+validate-orbit-queries:
+  stage: validate
+  image: python:3.12-slim
+  script:
+    - python scripts/validate_queries.py docs/ORBIT_QUERIES.md
+  rules:
+    - changes:
+        - docs/ORBIT_QUERIES.md
+
+# Dry-run: call the Orbit schema endpoint to confirm the graph is reachable
+# Requires ORBIT_TOKEN CI/CD variable set in GitLab project settings
+orbit-connectivity-check:
+  stage: test
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache curl --quiet
+  script:
+    - |
+      echo "Checking Orbit schema endpoint..."
+      STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+        --header "Authorization: Bearer $ORBIT_TOKEN" \
+        "https://gitlab.com/api/v4/orbit/schema")
+      if [ "$STATUS" = "200" ]; then
+        echo "Orbit reachable — schema endpoint returned 200"
+      elif [ "$STATUS" = "403" ]; then
+        echo "Orbit not enabled on this group (403) — enable at GitLab > Orbit > Configuration"
+        exit 1
+      else
+        echo "Unexpected status: $STATUS"
+        exit 1
+      fi
+  rules:
+    - if: '$ORBIT_TOKEN != null'
+      when: always
+    - when: never
+  allow_failure: false
