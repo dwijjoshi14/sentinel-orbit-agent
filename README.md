@@ -8,6 +8,17 @@
 
 ---
 
+## Live demo
+
+There is no standalone public runnable demo. Sentinel runs as an agent inside the GitLab Duo Agent Platform and needs Orbit on a GitLab Premium or Ultimate group, so it cannot be hosted as a static page or a browser build.
+
+- **What is real:** the agent system prompt in `agent/system_prompt.md`, the skill in `skills/sentinel/SKILL.md`, the flow configuration in `flows/sentinel-flow.yml` and the Orbit query set in `docs/ORBIT_QUERIES.md`.
+- **What is simulated:** nothing in the repo. `examples/sample_output.md` is an example brief, not a capture of a live run.
+- **Where to read it:** GitLab source https://gitlab.com/dwijjoshi14/sentinel-orbit-agent · GitHub mirror https://github.com/dwijjoshi14/sentinel-orbit-agent
+- **Story page:** https://dwijjoshi14.github.io/#/work/sentinel · **Portfolio:** https://dwijjoshi14.github.io/
+
+---
+
 ## The Problem
 
 A developer opens a merge request that changes `payments/service.rb`. The diff looks clean. The reviewer approves it. The MR merges.
@@ -216,7 +227,7 @@ The use case generalizes. Any team doing code review benefits. The bigger the gr
 
 ## Contributing
 
-See [CONTRIBUTING.md](docs/CONTRIBUTING.md). Issues and MRs welcome.
+Issues and MRs are welcome. Start with [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) for the technical walkthrough and [docs/ORBIT_QUERIES.md](docs/ORBIT_QUERIES.md) for the query set.
 
 ---
 
