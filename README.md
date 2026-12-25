@@ -1,6 +1,6 @@
-# Sentinel: MR Blast-Radius Agent
+# Sentinel, MR Blast Radius Agent
 
-> **An Orbit-powered GitLab Duo agent that gives every merge request a full impact brief before anyone writes a review comment.**
+> **A GitLab Duo agent built on Orbit. It reads the merge request and posts the full impact brief before anyone writes a review comment.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![GitLab Duo Agent Platform](https://img.shields.io/badge/GitLab%20Duo-Agent%20Platform-orange)](https://docs.gitlab.com/user/duo_agent_platform/)
@@ -36,7 +36,7 @@ None of that information was invisible. It was all in GitLab. It just wasn't con
 Sentinel is a custom agent on the GitLab Duo Agent Platform that uses GitLab Orbit to produce a structured **blast-radius brief** for any open merge request. Trigger it from the MR sidebar with a single prompt. It traverses the live Orbit graph across five node types and returns a concise, actionable report covering:
 
 - **Downstream blast radius** — every project in the group that imports the changed files or definitions
-- **Real owners** — the actual humans with the most recent merge activity on the affected code paths, not just the file's last committer
+- **Real owners** — the actual humans with the most recent merge activity on the affected code paths, not only the file's last committer
 - **Pipeline exposure** — which CI/CD pipelines will be triggered and their recent failure rates
 - **Security surface** — open vulnerabilities and security findings touching the same components
 - **Suggested reviewers** — ranked by Orbit contributor graph, not random assignment
@@ -79,7 +79,7 @@ Orbit provides `query_graph` and `get_graph_schema` tools. Sentinel chains them 
 |---|---|
 | `File` | Identify changed files from MR diff and find them in the graph |
 | `ImportedSymbol` | Find every cross-project reference to those files |
-| `Definition` | Locate the specific functions/classes changed, not just the file |
+| `Definition` | Locate the specific functions and classes changed, not only the file |
 | `Pipeline` | Surface pipelines associated with affected projects and their failure history |
 | `Vulnerability` / `VulnerabilityOccurrence` | Check open security findings against changed components |
 | `User` | Rank contributors by merge activity on the affected code paths |
