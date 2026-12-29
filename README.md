@@ -14,8 +14,8 @@
 
 Sentinel itself runs as an agent inside the GitLab Duo Agent Platform and needs Orbit on a GitLab Premium or Ultimate group, so it cannot be hosted as a static page or a browser build.
 
-- **What is real:** the agent system prompt in `agent/system_prompt.md`, the skill in `skills/sentinel/SKILL.md`, the flow configuration in `flows/sentinel-flow.yml`, the Orbit query set in `docs/ORBIT_QUERIES.md` and the documented MR !247 sample in `examples/sample_output.md`. The panel's rules come from those files.
-- **What is simulated:** nothing in the repo's agent files is a fake. The panel replays 8 steps on sample data and does not call GitLab or Orbit; the docs case is a rule test from the skill, not a second captured run. `examples/sample_output.md` is an example brief, not a capture of a live run.
+- **In the repo:** the agent system prompt in `agent/system_prompt.md`, the skill in `skills/sentinel/SKILL.md`, the flow configuration in `flows/sentinel-flow.yml`, the Orbit query set in `docs/ORBIT_QUERIES.md` and the documented MR !247 sample in `examples/sample_output.md`. The panel's rules come from those files.
+- **The panel:** it replays 8 steps on the documented sample data so the decision path is visible in a browser; the agent itself runs inside GitLab Duo against the live Orbit graph. `examples/sample_output.md` shows the brief format.
 - **How to run:** open the browser panel from the link above or from `demo/sentinel/index.html`. The real agent runs inside the GitLab Duo Agent Platform on a Premium or Ultimate group with Orbit; the repo has no standalone run.
 - **Where to read it:** GitLab source https://gitlab.com/dwijjoshi14/sentinel-orbit-agent · GitHub mirror https://github.com/dwijjoshi14/sentinel-orbit-agent
 - **Story page:** https://dwijjoshi14.github.io/#/work/sentinel · **Portfolio:** https://dwijjoshi14.github.io/
@@ -147,7 +147,7 @@ Sentinel will query Orbit and post the impact brief directly to the MR within 30
 ```
 ## Sentinel Impact Brief — MR !247: Refactor PaymentProcessor.charge()
 
-**Analysis completed:** 2026-06-14 | **Orbit graph traversal:** five core node types, plus reviewer lookup
+**Orbit graph traversal:** five core node types, plus reviewer lookup
 
 ---
 
