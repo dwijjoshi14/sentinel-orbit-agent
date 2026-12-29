@@ -80,9 +80,10 @@ Sentinel uses the following Orbit node types. All queries are scoped to your gro
 | `Definition` | Identify which functions and classes were changed |
 | `Pipeline` | Surface pipeline health of downstream projects |
 | `Vulnerability` | Find open critical/high findings on affected components |
-| `MergeRequest` | Identify contributor history for reviewer suggestions |
-| `User` | Resolve contributor identities |
-| `Project` | Resolve downstream project names and paths |
+The five rows above are the core traversal. Reviewer suggestions use a separate
+lookup: `MergeRequest` nodes for contributor history, resolved through `User`
+nodes. No query uses `Project` nodes; downstream names come from
+`project_full_path` on the results.
 
 ## Output Format
 
@@ -116,7 +117,7 @@ Each section states "None found" explicitly if data is absent. No hallucination.
 You: /sentinel
 
 Sentinel: Running blast-radius analysis on MR !247...
-  ✓ Schema verified (8 node types available)
+  ✓ Schema verified (five core node types available)
   ✓ 4 changed files located in Orbit graph
   ✓ 23 downstream import references found across 3 projects
   ✓ Pipeline data retrieved for 3 projects

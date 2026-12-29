@@ -36,7 +36,7 @@ None of that information was invisible. It was all in GitLab. It just wasn't con
 
 ## What Sentinel Does
 
-Sentinel is a custom agent on the GitLab Duo Agent Platform that uses GitLab Orbit to produce a structured **blast-radius brief** for any open merge request. Trigger it from the MR sidebar with a single prompt. It traverses the live Orbit graph across five node types and returns a concise, actionable report covering:
+Sentinel is a custom agent on the GitLab Duo Agent Platform that uses GitLab Orbit to produce a structured **blast-radius brief** for any open merge request. Trigger it from the MR sidebar with a single prompt. It traverses the live Orbit graph across five core node types (`File`, `ImportedSymbol`, `Definition`, `Pipeline`, `Vulnerability`), with a separate reviewer lookup over recent merge requests, and returns a concise, actionable report covering:
 
 - **Downstream blast radius** — every project in the group that imports the changed files or definitions
 - **Real owners** — the actual humans with the most recent merge activity on the affected code paths, not only the file's last committer
@@ -84,10 +84,13 @@ Orbit provides `query_graph` and `get_graph_schema` tools. Sentinel chains them 
 | `ImportedSymbol` | Find every cross-project reference to those files |
 | `Definition` | Locate the specific functions and classes changed, not only the file |
 | `Pipeline` | Surface pipelines associated with affected projects and their failure history |
-| `Vulnerability` / `VulnerabilityOccurrence` | Check open security findings against changed components |
-| `User` | Rank contributors by merge activity on the affected code paths |
-| `MergeRequest` | Scope context to the triggering MR |
-| `Project` | Resolve downstream project names and paths |
+| `Vulnerability` | Check open security findings against changed components |
+
+Those five are the traversal. Reviewer suggestions come from a separate lookup over
+`MergeRequest` nodes, resolved to people through `User` nodes, documented as queries
+6 and 7 in [docs/ORBIT_QUERIES.md](docs/ORBIT_QUERIES.md). Earlier drafts of this
+table also listed `Project` and `VulnerabilityOccurrence`; no query in the repo uses
+them, so they are gone.
 
 ---
 
@@ -144,7 +147,7 @@ Sentinel will query Orbit and post the impact brief directly to the MR within 30
 ```
 ## Sentinel Impact Brief — MR !247: Refactor PaymentProcessor.charge()
 
-**Analysis completed:** 2026-06-14 | **Orbit graph traversal:** 8 queries
+**Analysis completed:** 2026-06-14 | **Orbit graph traversal:** five core node types, plus reviewer lookup
 
 ---
 
@@ -211,7 +214,11 @@ sentinel/
 ├── docs/
 │   ├── HOW_IT_WORKS.md                # Deep technical walkthrough
 │   ├── ORBIT_QUERIES.md               # All Orbit queries used with explanations
-│   └── CONTRIBUTING.md                # How to contribute
+│   ├── DEVPOST_SUBMISSION.md          # Hackathon submission writeup
+│   └── VIDEO_SCRIPT.md                # Demo video script
+├── demo/sentinel/index.html           # Standalone browser panel (sample data)
+├── scripts/                           # Query and skill validators
+├── gitlab-ci.yml                      # Validation pipeline
 └── examples/
     └── sample_output.md               # Full example impact brief
 ```

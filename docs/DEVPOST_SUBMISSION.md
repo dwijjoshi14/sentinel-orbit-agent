@@ -22,7 +22,7 @@ That information is not missing. It's in GitLab. It's just not connected.
 
 ## What is Sentinel?
 
-Sentinel is a custom agent on the GitLab Duo Agent Platform that uses GitLab Orbit to produce a **blast-radius brief** for any open merge request. Trigger it with `/sentinel` in the MR sidebar. Sentinel traverses the Orbit knowledge graph across 8 node types, synthesizes the results into a structured impact brief, and posts it as a permanent note directly on the MR — within 60 seconds.
+Sentinel is a custom agent on the GitLab Duo Agent Platform that uses GitLab Orbit to produce a **blast-radius brief** for any open merge request. Trigger it with `/sentinel` in the MR sidebar. Sentinel traverses the Orbit knowledge graph across five core node types, with a separate reviewer lookup, synthesizes the results into a structured impact brief, and posts it as a permanent note directly on the MR — within 60 seconds.
 
 The brief answers four questions that a thorough senior reviewer would ask:
 
@@ -52,7 +52,7 @@ The flow YAML (`flows/sentinel-flow.yml`) provides an alternative deployment as 
 Sentinel calls two Orbit tools:
 
 - **`get_graph_schema`** — validates that Orbit is enabled and confirms available node types before starting traversal
-- **`query_graph`** — called 15-19 times per analysis, spanning `File`, `ImportedSymbol`, `Definition`, `Pipeline`, `Vulnerability`, `VulnerabilityOccurrence`, `MergeRequest`, `User`, and `Project` node types
+- **`query_graph`** — called 15-19 times per analysis, spanning the five core node types `File`, `ImportedSymbol`, `Definition`, `Pipeline` and `Vulnerability`, plus `MergeRequest` and `User` for reviewer lookup
 
 These tools are accessed through the GitLab Duo Agent Platform, which means all Orbit queries are zero-rated (no GitLab Credits consumed).
 
@@ -79,7 +79,8 @@ The change is minimal friction — one `/sentinel` in the sidebar. The impact is
 | `Vulnerability` | Security surface — open critical/high findings |
 | `MergeRequest` | Contributor history — who has been active on affected paths |
 | `User` | Identity resolution — turn author IDs into usernames |
-| `Project` | Resolve downstream project names and paths |
+
+The first five are the core traversal. `MergeRequest` and `User` are the separate reviewer lookup.
 
 ---
 

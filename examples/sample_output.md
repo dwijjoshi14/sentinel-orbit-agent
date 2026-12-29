@@ -6,7 +6,7 @@ The following is an example impact brief that Sentinel would post as a note on M
 
 ## 🛡️ Sentinel Impact Brief — MR !247: Refactor PaymentProcessor.charge() to use idempotency keys
 
-**Analysis completed:** 2026-06-14T14:32:07Z | **Orbit traversal:** 19 queries across 8 node types
+**Analysis completed:** 2026-06-14T14:32:07Z | **Orbit traversal:** 19 queries across five core node types, plus reviewer lookup
 
 ---
 

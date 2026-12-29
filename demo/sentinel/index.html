@@ -344,7 +344,7 @@
     });
 
     var path = [
-      { label: "Schema check", detail: "8 node types used", state: "OK", flag: false },
+      { label: "Schema check", detail: "five core node types", state: "OK", flag: false },
       { label: "Locate changed file", detail: "1 file found", state: "FOUND", flag: false },
       { label: "Downstream imports", detail: downstream.length + " projects", state: downstream.length ? "FLAG" : "NONE", flag: downstream.length > 0 },
       { label: "Changed definitions", detail: scenario.definitions.length + " changed", state: "OK", flag: false },
@@ -437,7 +437,7 @@
         "<div class=\"stat\"><span>Reviewers</span><b>" + reviewerText + "</b></div>" +
       "</div>" +
       "<p class=\"quote\"><b>Outcome:</b> " + s.advice + "</p>" +
-      "<p class=\"outcome-meta\">" + (scenario.key === "payments" ? "<b>Sample brief:</b> 19 queries across 8 node types. " : "<b>Docs case:</b> rule test from the skill's zero blast radius note. ") + "No GitLab or Orbit connection." + "</p>";
+      "<p class=\"outcome-meta\">" + (scenario.key === "payments" ? "<b>Sample brief:</b> 19 queries across five core node types, plus reviewer lookup. " : "<b>Docs case:</b> rule test from the skill's zero blast radius note. ") + "No GitLab or Orbit connection." + "</p>";
     $("outcomeLabel").textContent = s.downstreamCount ? "brief posted" : "zero blast radius";
   }
 

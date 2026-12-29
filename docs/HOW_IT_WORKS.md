@@ -2,7 +2,7 @@
 
 ## Overview
 
-Sentinel performs a structured multi-hop traversal of the GitLab Orbit knowledge graph, chaining eight query types in a deliberate dependency order. This document walks through each step, explains the graph traversal strategy, and documents the design decisions made along the way.
+Sentinel performs a structured multi-hop traversal of the GitLab Orbit knowledge graph, chaining queries across five core node types, plus a reviewer lookup, in a deliberate dependency order. This document walks through each step, explains the graph traversal strategy, and documents the design decisions made along the way.
 
 ---
 

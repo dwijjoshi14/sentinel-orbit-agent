@@ -229,6 +229,6 @@ For a typical MR with 4 changed files and 3 downstream projects:
 | Vulnerability | 1 | `Vulnerability` |
 | MR authors | 1 | `MergeRequest` |
 | User resolution | 1 | `User` |
-| **Total** | **19** | 8 node types |
+| **Total** | **19** | five core node types, plus `MergeRequest` and `User` for reviewer lookup |
 
 All queries are zero-rated when run through the GitLab Duo Agent Platform.
