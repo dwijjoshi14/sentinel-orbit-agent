@@ -241,6 +241,10 @@ Issues and MRs are welcome. Start with [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.
 
 ---
 
+## CAD model and simulation
+
+Designed dependency graph system with five core node types plus a reviewer lookup, modelled as a graph appliance. The portfolio CAD model is in [`cad/`](cad/): a parametric CadQuery assembly with 45 named parts and 55,411 triangles ([`sentinel.glb`](cad/sentinel.glb), [`sentinel.step.gz`](cad/sentinel.step.gz)), designed, modelled and validated against its intended extents of 300 x 301.9 x 124.2 mm.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
